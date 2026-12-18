@@ -55,28 +55,22 @@ public class Account {
         return String.valueOf(number);
     }
 
-    public int deposit(int amount, String pin) {
+    public void deposit(int amount) {
         if (amount <= 0) {
-            return balance;
+            return;
         }
 
-        if (verifyPin(pin)) {
-            balance += amount;
-        }
+        balance += amount;
+   }
 
-        return balance;
-    }
-
-    public int withdraw(int amount, String pin) {
+    public void withdraw(int amount, String pin) {
         if (amount <= 0 || amount > balance) {
-            return balance;
+            return;
         }
 
         if (verifyPin(pin)) {
             balance -= amount;
         }
-
-        return balance;
     }
 
     public boolean isValidPin(String pin) {

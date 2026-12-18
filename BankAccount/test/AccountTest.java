@@ -33,18 +33,10 @@ public class AccountTest {
     }
 
     @Test
-    public void testThatDepositRequiresCorrectPin() {
-        Account account = new Account("Williams", "1234");
-
-        account.deposit(5000, "5678");
-        Assertions.assertEquals(0, account.getBalance());
-    }
-
-    @Test
     public void testThatWithdrawalRequireCorrectPin() {
         Account account = new Account("Williams", "1234");
 
-        account.deposit(8_000, "1234");
+        account.deposit(8_000);
         account.withdraw(3_000, "5654");
         Assertions.assertEquals(8_000, account.getBalance());
     }
@@ -53,7 +45,7 @@ public class AccountTest {
     public void testThatNegativeDepositIsRejected() {
         Account account = new Account("Williams", "1234");
 
-        account.deposit(-5000, "1234");
+        account.deposit(-5000);
 
         Assertions.assertEquals(0, account.getBalance());
     }
@@ -79,6 +71,8 @@ public class AccountTest {
 
         try {
             account = new Account("Williams", "123");
+            Assertions.fail("Expected IllegalArgumentException");
+
         } catch (IllegalArgumentException exception) {
             Assertions.assertNull(account);
         }
@@ -91,6 +85,25 @@ public class AccountTest {
         account.verifyPin("5678");
 
         Assertions.assertEquals(1, account.getFailedPinAttempts());
+    }
+
+    @Test
+    public void testThatAccountCanDepositSuccessfully() {
+        Account account = new Account("Williams", "1234");
+
+        account.deposit(5000);
+
+        Assertions.assertEquals(5000, account.getBalance());
+    }
+
+    @Test
+    public void testThatAccountCanWithdrawSuccessfully() {
+        Account account = new Account("Williams", "1234");
+
+        account.deposit(8000);
+        account.withdraw(3000, "1234");
+
+        Assertions.assertEquals(5000, account.getBalance());
     }
 
     @Test
@@ -118,23 +131,23 @@ public class AccountTest {
     }
 
     @Test
-    public void testThatLockedAccountCannotDeposit() {
+    public void testThatLockedAccountCanReceiveDeposit() {
         Account account = new Account("Williams", "1234");
 
         account.verifyPin("5678");
         account.verifyPin("5678");
         account.verifyPin("5678");
 
-        account.deposit(5000, "1234");
+        account.deposit(5000);
 
-        Assertions.assertEquals(0, account.getBalance());
+        Assertions.assertEquals(5000, account.getBalance());
     }
 
     @Test
     public void testThatLockedAccountCannotWithdraw() {
         Account account = new Account("Williams", "1234");
 
-        account.deposit(5000, "1234");
+        account.deposit(5000);
 
         account.verifyPin("5678");
         account.verifyPin("5678");
@@ -181,5 +194,6 @@ public class AccountTest {
 
         Assertions.assertFalse(account.isValidPin(null));
     }
+
 
 }
